@@ -1,6 +1,6 @@
 # MCP Gateway OAuth Helpers
 
-Library containing OAuth Dynamic Client Registration (DCR) functionality for MCP servers.
+Shared OAuth discovery, Dynamic Client Registration (DCR) and grant status helpers for MCP servers.
 
 Note: This code was extracted from MCP Gateway PR: https://github.com/docker/mcp-gateway/pull/148
 
@@ -11,6 +11,53 @@ This library provides the core OAuth/DCR functions for MCP Gateway:
 - **OAuth Discovery**: Discover OAuth requirements from MCP servers (RFC 9728 + 8414)
 - **Dynamic Client Registration**: Register OAuth clients automatically (RFC 7591)
 - **WWW-Authenticate Parsing**: Parse OAuth challenge headers
+
+## OAuth grant status (Go and Python)
+
+Use the grant status when deciding whether to prompt for authorization during
+discovery. Pass token presence, access-token expiry and any known invalidation.
+The check reads only these facts and never contacts the provider.
+
+| Stored grant at the evaluation time | Status | Authorized |
+| --- | --- | --- |
+| Known to be invalid, regardless of stored tokens | `needs_authorization` | false |
+| Access token present with unknown or future expiry | `usable` | true |
+| Access token missing or expired, refresh token present | `refreshable` | true |
+| Otherwise | `needs_authorization` | false |
+
+A token with a known expiry is usable only if it expires after the evaluation
+time. Pass the current time for a hard expiry check, or the end of the caller's
+expiry buffer for an early refresh. On first discovery, a refreshable grant can serve the next
+request if the provider accepts the refresh. Offer sign-in only when the
+grant needs authorization.
+
+The Go API accepts a `time.Time` for the evaluation time.
+
+```go
+grant := oauth.GrantMetadata{
+    HasAccessToken:       token.AccessToken != "",
+    AccessTokenExpiresAt: token.Expiry, // zero time means unknown
+    HasRefreshToken:      token.RefreshToken != "",
+    AuthorizationInvalid: invalidated,
+}
+authorized := grant.StatusAt(now).Authorized()
+```
+
+The Python package can be installed from a checkout with `python -m pip install .`.
+It accepts timestamps in Unix seconds and treats `None` as unknown expiry.
+
+```python
+from mcp_gateway_oauth_helpers import grant_status
+
+status = grant_status(
+    at=now,
+    has_access_token=bool(access_token),
+    access_token_expires_at=expires_at,
+    has_refresh_token=bool(refresh_token),
+    authorization_invalid=authorization_invalid,
+)
+authorized = status.authorized
+```
 
 ## Local development
 

@@ -17,6 +17,7 @@ lint-%:
 # Run tests using Docker
 test:
 	docker buildx build --target=test .
+	docker buildx build --target=test-python .
 
 # Clean build cache
 clean:

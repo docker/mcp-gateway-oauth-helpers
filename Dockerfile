@@ -30,6 +30,14 @@ RUN --mount=target=. \
     CGO_ENABLED=0 go test -short --count=1 -v ./...
 EOD
 
+FROM python:3.12-slim AS test-python
+WORKDIR /app
+COPY pyproject.toml LICENSE ./
+COPY python/ python/
+RUN python -m pip install --no-deps .
+COPY testdata/ testdata/
+RUN python -m unittest discover -s python/tests
+
 FROM base AS do-format
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

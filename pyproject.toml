@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-gateway-oauth-helpers"
+version = "0.1.0"
+description = "Shared OAuth grant status decisions for MCP gateways"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["mcp_gateway_oauth_helpers"]

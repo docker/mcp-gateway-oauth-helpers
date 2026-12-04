@@ -1,0 +1,65 @@
+{
+  "at": 1000,
+  "cases": [
+    {
+      "name": "no stored credentials",
+      "grant": {},
+      "status": "needs_authorization",
+      "authorized": false
+    },
+    {
+      "name": "expiry metadata without either token",
+      "grant": {"access_token_expires_at": 1001},
+      "status": "needs_authorization",
+      "authorized": false
+    },
+    {
+      "name": "access token with unknown expiry",
+      "grant": {"has_access_token": true},
+      "status": "usable",
+      "authorized": true
+    },
+    {
+      "name": "access token valid beyond the cutoff",
+      "grant": {"has_access_token": true, "access_token_expires_at": 1001},
+      "status": "usable",
+      "authorized": true
+    },
+    {
+      "name": "usable access token takes precedence over refresh",
+      "grant": {"has_access_token": true, "access_token_expires_at": 1001, "has_refresh_token": true},
+      "status": "usable",
+      "authorized": true
+    },
+    {
+      "name": "access token expires exactly at the cutoff",
+      "grant": {"has_access_token": true, "access_token_expires_at": 1000},
+      "status": "needs_authorization",
+      "authorized": false
+    },
+    {
+      "name": "expired access token without refresh",
+      "grant": {"has_access_token": true, "access_token_expires_at": 999},
+      "status": "needs_authorization",
+      "authorized": false
+    },
+    {
+      "name": "first discovery with an expired access token and a refresh token",
+      "grant": {"has_access_token": true, "access_token_expires_at": 999, "has_refresh_token": true},
+      "status": "refreshable",
+      "authorized": true
+    },
+    {
+      "name": "refresh token alone",
+      "grant": {"has_refresh_token": true},
+      "status": "refreshable",
+      "authorized": true
+    },
+    {
+      "name": "known invalidation overrides both tokens",
+      "grant": {"authorization_invalid": true, "has_access_token": true, "access_token_expires_at": 1001, "has_refresh_token": true},
+      "status": "needs_authorization",
+      "authorized": false
+    }
+  ]
+}
